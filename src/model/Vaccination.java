@@ -5,25 +5,43 @@
  */
 package model;
 
+import java.io.Serializable;
 import java.util.Date;
+
 
 /**
  *
  * @author nsumba
  */
-public class Vaccination {
+
+public class Vaccination implements Serializable{
+    
+    private Integer id;
     private String vaccination_brand;
     private Date vaccination_date;
-    private Citizen citizen;
+    private String citizen_fk;
 
     public Vaccination() {
     }
 
-    public Vaccination(String vaccination_brand, Date vaccination_date, Citizen citizen) {
+    public Vaccination(Integer id, String vaccination_brand, Date vaccination_date, String citizen_fk) {
+        this.id = id;
         this.vaccination_brand = vaccination_brand;
         this.vaccination_date = vaccination_date;
-        this.citizen = citizen;
+        this.citizen_fk = citizen_fk;
     }
+
+    
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    
 
     public String getVaccination_brand() {
         return vaccination_brand;
@@ -41,13 +59,15 @@ public class Vaccination {
         this.vaccination_date = vaccination_date;
     }
 
-    public Citizen getCitizen() {
-        return citizen;
+    public String getCitizen_fk() {
+        return citizen_fk;
     }
 
-    public void setCitizen(Citizen citizen) {
-        this.citizen = citizen;
+    public void setCitizen_fk(String citizen_fk) {
+        this.citizen_fk = citizen_fk;
     }
+
+    
     
     
     

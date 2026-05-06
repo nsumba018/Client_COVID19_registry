@@ -15,10 +15,10 @@ import model.Vaccination;
  * @author nsumba
  */
 public interface VaccinationService extends Remote{
-    public String vaccineRegister() throws RemoteException;
-    public String vaccineUpdate() throws RemoteException;
-    public String vaccineDelete() throws RemoteException;
+    public String vaccineRegister(Vaccination vac) throws RemoteException;
+    public String vaccineUpdate(Vaccination vac) throws RemoteException;
+    public String vaccineDelete(Vaccination vac) throws RemoteException;
     public List<Vaccination> getAllVaccines() throws RemoteException;
-    public Vaccination getVaccinedCitizenById() throws RemoteException;
+    public Vaccination getVaccinedCitizenById(Vaccination vac) throws RemoteException;
     
 }

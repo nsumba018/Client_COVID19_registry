@@ -5,6 +5,18 @@
  */
 package view;
 
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Iterator;
+import java.util.List;
+import javax.swing.JOptionPane;
+import model.Citizen;
+import model.Vaccination;
+import service.CitizenService;
+import service.VaccinationService;
+
 /**
  *
  * @author nsumba
@@ -16,8 +28,37 @@ public class VaccineRegistry extends javax.swing.JFrame {
      */
     public VaccineRegistry() {
         initComponents();
+        addVaccineBrandItems();
+        addCitizenId();
     }
-
+    
+    //Our own codes
+    public void addVaccineBrandItems(){
+        vaccinneCombo.removeAllItems();
+        vaccinneCombo.addItem(VaccineBrand.Pfizer.toString());
+        vaccinneCombo.addItem(VaccineBrand.Modema.toString());
+        vaccinneCombo.addItem(VaccineBrand.AstraZeneca.toString());
+    }
+    
+    public void addCitizenId(){
+        try{
+            citizenCombo.removeAllItems();
+            Registry registry = LocateRegistry.getRegistry("127.0.0.1", 7000);
+            CitizenService intrf = (CitizenService)registry.lookup("citizen");
+            List<Citizen> citizenList = intrf.getAllCitizen();
+            Iterator iterator = citizenList.iterator();
+            while (iterator.hasNext()){
+                Citizen cit = (Citizen)iterator.next();
+                if(!cit.isIs_vaccinated()){
+                    citizenCombo.addItem(cit.getCitizen_id());
+                }
+                
+            }
+            
+        }catch(Exception ex){
+            ex.printStackTrace();
+        }
+    }
     /**
      * This method is called from within the constructor to initialize the form.
      * WARNING: Do NOT modify this code. The content of this method is always
@@ -37,7 +78,7 @@ public class VaccineRegistry extends javax.swing.JFrame {
         citizenCombo = new javax.swing.JComboBox<>();
         vaccinneCombo = new javax.swing.JComboBox<>();
         vaccineDateCombo = new com.toedter.calendar.JDateChooser();
-        jButton1 = new javax.swing.JButton();
+        saveBtn = new javax.swing.JButton();
 
         jTable1.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -62,16 +103,18 @@ public class VaccineRegistry extends javax.swing.JFrame {
 
         jLabel8.setText("Vaccination Date");
 
-        citizenCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
         citizenCombo.addActionListener(new java.awt.event.ActionListener() {
             public void actionPerformed(java.awt.event.ActionEvent evt) {
                 citizenComboActionPerformed(evt);
             }
         });
 
-        vaccinneCombo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Item 1", "Item 2", "Item 3", "Item 4" }));
-
-        jButton1.setText("Save");
+        saveBtn.setText("Save");
+        saveBtn.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                saveBtnActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout saveButtonLayout = new javax.swing.GroupLayout(saveButton);
         saveButton.setLayout(saveButtonLayout);
@@ -89,14 +132,14 @@ public class VaccineRegistry extends javax.swing.JFrame {
                         .addGroup(saveButtonLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                             .addComponent(citizenCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                             .addComponent(vaccinneCombo, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(vaccineDateCombo, javax.swing.GroupLayout.DEFAULT_SIZE, 196, Short.MAX_VALUE)))
+                            .addComponent(vaccineDateCombo, javax.swing.GroupLayout.DEFAULT_SIZE, 244, Short.MAX_VALUE)))
                     .addGroup(saveButtonLayout.createSequentialGroup()
                         .addGap(141, 141, 141)
-                        .addComponent(jButton1))
+                        .addComponent(saveBtn))
                     .addGroup(saveButtonLayout.createSequentialGroup()
                         .addGap(126, 126, 126)
                         .addComponent(jLabel5)))
-                .addContainerGap(54, Short.MAX_VALUE))
+                .addContainerGap(137, Short.MAX_VALUE))
         );
         saveButtonLayout.setVerticalGroup(
             saveButtonLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -119,7 +162,7 @@ public class VaccineRegistry extends javax.swing.JFrame {
                         .addGap(18, 18, 18)
                         .addComponent(vaccineDateCombo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 37, Short.MAX_VALUE)
-                .addComponent(jButton1)
+                .addComponent(saveBtn)
                 .addGap(79, 79, 79))
         );
 
@@ -140,6 +183,30 @@ public class VaccineRegistry extends javax.swing.JFrame {
     private void citizenComboActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_citizenComboActionPerformed
         // TODO add your handling code here:
     }//GEN-LAST:event_citizenComboActionPerformed
+
+    private void saveBtnActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_saveBtnActionPerformed
+        try{
+            
+            Registry registry = LocateRegistry.getRegistry("127.0.0.1", 7000);
+            VaccinationService interf = (VaccinationService)registry.lookup("vaccine");
+            CitizenService intrf = (CitizenService)registry.lookup("citizen");
+            Vaccination vac = new Vaccination();
+            vac.setCitizen_fk(citizenCombo.getSelectedItem().toString());
+            vac.setVaccination_brand(vaccinneCombo.getSelectedItem().toString());
+            
+            vac.setVaccination_date(vaccineDateCombo.getDate());
+            interf.vaccineRegister(vac);
+            
+            Citizen cit = new Citizen();
+            cit.setCitizen_id(citizenCombo.getSelectedItem().toString());
+            cit.setIs_vaccinated(true);
+            String feedback = intrf.updateCitizen(cit);
+            JOptionPane.showMessageDialog(this, "Citizen have been vaccinated with ID: "+ vac.getCitizen_fk());
+            addCitizenId();
+        }catch(Exception ex){
+            ex.printStackTrace();
+        }
+    }//GEN-LAST:event_saveBtnActionPerformed
 
     /**
      * @param args the command line arguments
@@ -178,13 +245,13 @@ public class VaccineRegistry extends javax.swing.JFrame {
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JComboBox<String> citizenCombo;
-    private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable jTable1;
+    private javax.swing.JButton saveBtn;
     private javax.swing.JPanel saveButton;
     private com.toedter.calendar.JDateChooser vaccineDateCombo;
     private javax.swing.JComboBox<String> vaccinneCombo;
